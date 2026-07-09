@@ -1,6 +1,7 @@
-import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
+  bodyCheckIns,
   dayTemplateExercises,
   dayTemplates,
   exercises,
@@ -8,6 +9,7 @@ import {
   sessionExercises,
   sessions,
   sets,
+  trainingPhases,
 } from "@/db/schema";
 import {
   DEFAULT_FIRST_REPS,
@@ -29,6 +31,21 @@ export type PerformanceSet = {
   isDropMark: boolean;
 };
 
+export type BodyCheckInSummary = {
+  id: string;
+  weightLb: number;
+  bodyFatPercent: number | null;
+  recordedAt: Date;
+};
+
+export type SessionDashboardStats = {
+  sessionsThisWeek: number;
+  lastSession: {
+    dayTemplateName: string | null;
+    endedAt: Date | null;
+  } | null;
+};
+
 export async function getActiveSession(traineeId: string) {
   const db = getDb();
   const [row] = await db
@@ -45,7 +62,19 @@ export async function getActiveSession(traineeId: string) {
     )
     .limit(1);
 
-  return row ?? null;
+  if (!row) {
+    return null;
+  }
+
+  const [{ setCount }] = await db
+    .select({
+      setCount: sql<number>`count(${sets.id})::int`,
+    })
+    .from(sessionExercises)
+    .leftJoin(sets, eq(sets.sessionExerciseId, sessionExercises.id))
+    .where(eq(sessionExercises.sessionId, row.id));
+
+  return { ...row, setCount };
 }
 
 export async function getDayTemplatesForTrainee(
@@ -116,6 +145,89 @@ export async function getSuggestedDayTemplateId(
   }
 
   return templates[(lastIndex + 1) % templates.length]?.id ?? null;
+}
+
+export async function getLatestBodyCheckIns(
+  traineeId: string,
+  limit = 12,
+): Promise<BodyCheckInSummary[]> {
+  const db = getDb();
+  const rows = await db
+    .select({
+      id: bodyCheckIns.id,
+      weightLb: bodyCheckIns.weightLb,
+      bodyFatPercent: bodyCheckIns.bodyFatPercent,
+      recordedAt: bodyCheckIns.recordedAt,
+    })
+    .from(bodyCheckIns)
+    .where(eq(bodyCheckIns.traineeId, traineeId))
+    .orderBy(desc(bodyCheckIns.recordedAt))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    id: row.id,
+    weightLb: Number(row.weightLb),
+    bodyFatPercent:
+      row.bodyFatPercent === null ? null : Number(row.bodyFatPercent),
+    recordedAt: row.recordedAt,
+  }));
+}
+
+export async function getCurrentTrainingPhase(traineeId: string) {
+  const db = getDb();
+  const [row] = await db
+    .select({
+      id: trainingPhases.id,
+      kind: trainingPhases.kind,
+      startedAt: trainingPhases.startedAt,
+    })
+    .from(trainingPhases)
+    .where(
+      and(
+        eq(trainingPhases.traineeId, traineeId),
+        isNull(trainingPhases.endedAt),
+      ),
+    )
+    .limit(1);
+
+  return row ?? null;
+}
+
+export async function getSessionDashboardStats(
+  traineeId: string,
+): Promise<SessionDashboardStats> {
+  const db = getDb();
+  const since = new Date();
+  since.setDate(since.getDate() - 7);
+
+  const [weekly] = await db
+    .select({
+      sessionCount: sql<number>`count(${sessions.id})::int`,
+    })
+    .from(sessions)
+    .where(
+      and(
+        eq(sessions.traineeId, traineeId),
+        eq(sessions.status, "ended"),
+        gte(sessions.endedAt, since),
+      ),
+    );
+
+  const [lastSession] = await db
+    .select({
+      dayTemplateName: dayTemplates.name,
+      endedAt: sessions.endedAt,
+    })
+    .from(sessions)
+    .leftJoin(dayTemplates, eq(sessions.dayTemplateId, dayTemplates.id))
+    .where(and(eq(sessions.traineeId, traineeId), eq(sessions.status, "ended")))
+    .orderBy(desc(sessions.endedAt))
+    .limit(1);
+
+  return {
+    sessionsThisWeek: weekly?.sessionCount ?? 0,
+    lastSession: lastSession ?? null,
+  };
 }
 
 export async function getSessionExerciseList(sessionId: string) {

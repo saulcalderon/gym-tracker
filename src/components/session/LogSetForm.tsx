@@ -100,22 +100,20 @@ export function LogSetForm({
     <div className="flex flex-col gap-6">
       {lastPerformance.length > 0 ? (
         <section className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-            Last Performance
-          </h2>
+          <h2 className="section-title">Last Performance</h2>
           <ul className="space-y-1.5">
             {lastPerformance.map((set) => (
               <li
                 key={set.position}
                 className={[
-                  "flex items-center justify-between rounded-xl px-3 py-2 text-sm",
+                  "flex items-center justify-between rounded-[var(--radius)] px-3 py-2 text-sm",
                   set.position === nextIndex
                     ? "bg-[var(--primary-soft)] text-[var(--ink)]"
                     : "bg-[var(--surface)] text-[var(--muted)]",
                 ].join(" ")}
               >
                 <span>Set {set.position + 1}</span>
-                <span className="font-medium tabular-nums">
+                <span className="num font-medium">
                   {formatWeightKg(set.weightKg)} kg × {set.reps}
                   {set.isDropMark ? " · drop" : ""}
                 </span>
@@ -128,9 +126,7 @@ export function LogSetForm({
       {loggedSets.length > 0 ? (
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-              Today
-            </h2>
+            <h2 className="section-title">Today</h2>
             <button
               type="button"
               onClick={onUndo}
@@ -149,21 +145,21 @@ export function LogSetForm({
               return (
                 <li
                   key={set.id}
-                  className="flex items-center justify-between rounded-xl bg-[var(--surface)] px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-[var(--radius)] bg-[var(--surface)] px-3 py-2 text-sm"
                 >
                   <span className="text-[var(--muted)]">Set {set.position + 1}</span>
-                  <span className="font-medium tabular-nums">
+                  <span className="num font-medium">
                     {formatWeightKg(set.weightKg)} kg × {set.reps}
                     {set.isDropMark ? " · drop" : ""}
                     {cue ? (
                       <span
                         className={[
-                          "ml-2 text-xs font-semibold uppercase",
+                          "ml-2 text-xs font-semibold capitalize",
                           cue === "better"
-                            ? "text-[var(--better)]"
+                            ? "cue-better"
                             : cue === "worse"
-                              ? "text-[var(--worse)]"
-                              : "text-[var(--muted)]",
+                              ? "cue-worse"
+                              : "cue-same",
                         ].join(" ")}
                       >
                         {cue}
@@ -177,13 +173,11 @@ export function LogSetForm({
         </section>
       ) : null}
 
-      <section className="space-y-5 rounded-2xl bg-[var(--surface)] p-4">
+      <section className="panel space-y-5">
         <div className="space-y-3">
           <div className="flex items-end justify-between">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-              Weight
-            </p>
-            <p className="text-xs text-[var(--muted)]">
+            <p className="section-title">Weight</p>
+            <p className="num text-xs text-[var(--muted)]">
               ±{WEIGHT_STEP_KG} · fine ±{WEIGHT_FINE_STEP_KG}
             </p>
           </div>
@@ -196,9 +190,9 @@ export function LogSetForm({
             >
               −
             </button>
-            <p className="min-w-[7rem] text-center text-4xl font-semibold tabular-nums tracking-tight">
+            <p className="num min-w-[7rem] text-center text-4xl font-semibold tracking-tight">
               {formatWeightKg(weightKg)}
-              <span className="ml-1 text-base font-medium text-[var(--muted)]">
+              <span className="ml-1 font-sans text-base font-medium text-[var(--muted)]">
                 kg
               </span>
             </p>
@@ -230,9 +224,7 @@ export function LogSetForm({
         </div>
 
         <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-            Reps
-          </p>
+          <p className="section-title">Reps</p>
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
             <button
               type="button"
@@ -242,7 +234,7 @@ export function LogSetForm({
             >
               −
             </button>
-            <p className="min-w-[7rem] text-center text-4xl font-semibold tabular-nums tracking-tight">
+            <p className="num min-w-[7rem] text-center text-4xl font-semibold tracking-tight">
               {reps}
             </p>
             <button
@@ -261,7 +253,7 @@ export function LogSetForm({
             type="checkbox"
             checked={isDropMark}
             onChange={(event) => setIsDropMark(event.target.checked)}
-            className="size-5 accent-[var(--accent)]"
+            className="size-5 accent-[var(--primary)]"
           />
           Drop Mark
         </label>
@@ -278,12 +270,12 @@ export function LogSetForm({
         {flash ? (
           <p
             className={[
-              "text-center text-sm font-semibold uppercase tracking-wide",
+              "text-center text-sm font-semibold capitalize",
               flash === "better"
-                ? "text-[var(--better)]"
+                ? "cue-better"
                 : flash === "worse"
-                  ? "text-[var(--worse)]"
-                  : "text-[var(--muted)]",
+                  ? "cue-worse"
+                  : "cue-same",
             ].join(" ")}
             aria-live="polite"
           >

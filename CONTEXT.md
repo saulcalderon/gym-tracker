@@ -20,6 +20,10 @@ _Avoid_: Workout type, session type, push/pull/legs day (unless the Trainee name
 The next Day Template in the Routine after the last completed Session's Day Template. Shown as a soft default when starting a Session; the trainee can start any other Day Template instead.
 _Avoid_: Next workout, required day, queue
 
+**Dashboard**:
+The home screen that summarizes Body Check-in, Training Phase, recent Sessions, and Suggested Day Template, then routes the Trainee to Start a Session or Body Check-ins. Not a place to log Sets.
+_Avoid_: Home feed, overview hub, analytics home
+
 **Session**:
 A single gym visit, usually started from a Day Template, containing the Exercises actually performed. The Day Template's Exercises appear as a vertical list; the Trainee can open any Exercise first (e.g. if a machine is taken). Each Exercise appears at most once per Session — reopen it to add more Sets. Progress on each row is implicit (e.g. sets logged so far), not an explicit done flag. May end before every Exercise on the Day Template is done. Only one Session is active at a time.
 _Avoid_: Workout day, training day, log entry, forced exercise order, exercise completed state, duplicate exercise blocks
@@ -43,6 +47,10 @@ _Avoid_: Set note, journal entry, diary
 **Set Correction**:
 Changing or removing a Set that was logged by mistake. Quick undo covers the last Log Set; any Set in the Active Session can be edited or deleted. Fixes on an Ended Session are allowed but secondary.
 _Avoid_: History rewrite, audit log
+
+**Setup**:
+The Trainee's preferences screen — Rest Timer auto-start, Light/Dark theme, and other non-logging prefs. Reached from the Dashboard (and optionally from an Active Session header); not part of the Set-logging path.
+_Avoid_: Settings, account page, profile, preferences hub (as a second surface)
 
 **Rest Timer**:
 An optional countdown that auto-starts after Log Set by default (two minutes), with a Setup toggle to turn auto-start off. Non-blocking — the Trainee can dismiss it, log the next Set, or leave the screen without waiting for it to finish.

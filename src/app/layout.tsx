@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import { ThemeScript } from "@/components/theme/ThemeScript";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -22,7 +23,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#1a1d24",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a2426" },
+  ],
 };
 
 export default function RootLayout({
@@ -31,7 +35,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${ibmPlexMono.variable} h-full`}>
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${dmSans.variable} ${ibmPlexMono.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-full font-sans antialiased">
         <div className="app-shell">{children}</div>
       </body>

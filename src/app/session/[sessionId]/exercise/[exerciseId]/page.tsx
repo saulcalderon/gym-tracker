@@ -22,14 +22,12 @@ export default async function ExercisePage({ params }: ExercisePageProps) {
       <header className="space-y-3">
         <Link
           href={`/session/${sessionId}`}
-          className="text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+          className="nav-link"
         >
           ← {context.session.dayTemplateName ?? "Session"}
         </Link>
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-            Log Set
-          </p>
+          <p className="text-sm text-[var(--muted)]">Log Set</p>
           <h1 className="text-3xl font-semibold tracking-tight text-balance">
             {context.exerciseName}
           </h1>

@@ -27,14 +27,18 @@ export default async function SessionPage({ params }: SessionPageProps) {
   return (
     <main className="flex flex-1 flex-col gap-7">
       <header className="space-y-3">
-        <Link
-          href="/"
-          className="text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]"
-        >
-          ← Home
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="nav-link">
+            ← Dashboard
+          </Link>
+          {isActive ? (
+            <Link href="/setup" className="nav-link">
+              Setup
+            </Link>
+          ) : null}
+        </div>
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+          <p className="text-sm text-[var(--muted)]">
             {isActive ? "Active Session" : "Ended Session"}
           </p>
           <h1 className="text-3xl font-semibold tracking-tight text-balance">
@@ -47,9 +51,7 @@ export default async function SessionPage({ params }: SessionPageProps) {
       </header>
 
       <section className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-          Exercises
-        </h2>
+        <h2 className="section-title">Exercises</h2>
         <ul className="space-y-2">
           {exercises.map((exercise) => (
             <li key={exercise.exerciseId}>
@@ -61,7 +63,7 @@ export default async function SessionPage({ params }: SessionPageProps) {
                   <span className="text-base font-semibold tracking-tight">
                     {exercise.name}
                   </span>
-                  <span className="tabular-nums text-sm text-[var(--muted)]">
+                  <span className="num text-sm text-[var(--muted)]">
                     {exercise.setCount > 0
                       ? `${exercise.setCount} set${exercise.setCount === 1 ? "" : "s"}`
                       : "—"}
@@ -72,7 +74,7 @@ export default async function SessionPage({ params }: SessionPageProps) {
                   <span className="text-base font-semibold tracking-tight">
                     {exercise.name}
                   </span>
-                  <span className="tabular-nums text-sm text-[var(--muted)]">
+                  <span className="num text-sm text-[var(--muted)]">
                     {exercise.setCount} set{exercise.setCount === 1 ? "" : "s"}
                   </span>
                 </div>
@@ -83,18 +85,16 @@ export default async function SessionPage({ params }: SessionPageProps) {
       </section>
 
       {isActive ? (
-        <section className="mt-auto space-y-3 border-t border-[oklch(1_0_0/0.08)] pt-5">
+        <section className="mt-auto space-y-3 border-t border-[var(--border)] pt-5">
           <form action={endSessionAction} className="space-y-3">
             <input type="hidden" name="sessionId" value={sessionId} />
             <label className="block space-y-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-                Session Note
-              </span>
+              <span className="section-title">Session Note</span>
               <textarea
                 name="note"
                 rows={2}
                 placeholder="Optional — how it felt, what went wrong"
-                className="w-full resize-none rounded-xl border border-[oklch(1_0_0/0.1)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
+                className="field text-sm"
               />
             </label>
             <button type="submit" className="primary-btn w-full">
