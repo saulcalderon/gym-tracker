@@ -16,6 +16,12 @@ Make strength logging feel as fast as tapping a Polymarket contract: Suggested S
 
 Decisive, spare, thumb-first. Calm under fluorescent light — no celebration noise, just clear better/same/worse cues.
 
+## Visual direction (redesign)
+
+**Flat product UI** — solid fills, sharp hierarchy, no glass/glow/soft marketing depth. Inspo structure from Pomelo (big type, modular blocks, decisive actions), not their magenta/glass aesthetic.
+
+**Theme:** Light flat is the default (gym LEDs, glanceable ink). Dark flat is a first-class option with the same component vocabulary — not a separate visual language.
+
 ## Anti-references
 
 Generic fitness dashboards with stat strips and badge clutter. Typing-heavy workout apps. Purple-gradient “AI SaaS” chrome. Card-stacked hero marketing layouts.
